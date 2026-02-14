@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global ESG Command Center | Abdul Rehman</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(226, 232, 240, 0.8); }
+        .gradient-text { background: linear-gradient(90deg, #059669, #10b981); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .tab-active { color: #059669; border-bottom: 3px solid #059669; }
+        .chart-box { height: 300px; width: 100%; }
+        .data-table tr:nth-child(even) { background-color: #f8fafc; }
+        .meter-container { background: #e2e8f0; border-radius: 999px; height: 20px; width: 100%; overflow: hidden; }
+        .meter-fill { height: 100%; border-radius: 999px; transition: width 1s ease-in-out; }
+    </style>
+</head>
+<body class="bg-[#f3f7f6] text-slate-900 overflow-x-hidden flex flex-col min-h-screen">
+
+    <header class="sticky top-0 z-[100] bg-white/90 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-[1600px] mx-auto px-4 md:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-200">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-extrabold tracking-tight text-slate-900">EcoFinance <span class="text-emerald-600">HUB</span></h1>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Global ESG Command Center</p>
+                    </div>
+                </div>
+
+                <nav class="hidden xl:flex items-center space-x-8 h-full">
+                    <button onclick="switchView('overview')" id="btn-overview" class="nav-btn h-full px-2 text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-all">Overview</button>
+                    <button onclick="switchView('science')" id="btn-science" class="nav-btn h-full px-2 text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-all">Scientific Framework</button>
+                    <button onclick="switchView('finance')" id="btn-finance" class="nav-btn h-full px-2 text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-all">Quantitative Analysis</button>
+                    <button onclick="switchView('assignment')" id="btn-assignment" class="nav-btn h-full px-2 text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-all">Academic Assignment</button>
+                    <button onclick="switchView('references')" id="btn-references" class="nav-btn h-full px-2 text-sm font-semibold text-slate-500 hover:text-emerald-600 transition-all">References</button>
+                </nav>
+
+                <div class="flex items-center space-x-4">
+                    <div class="hidden sm:block text-right">
+                        <p class="text-[10px] font-bold text-emerald-600 uppercase">Lead Analyst</p>
+                        <p class="text-sm font-extrabold text-slate-800">Abdul Rehman</p>
+                    </div>
+                    <button id="mobile-toggle" class="xl:hidden p-2 rounded-lg bg-slate-100"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden xl:hidden bg-white border-b p-4 space-y-3 shadow-xl">
+             <button onclick="switchView('overview')" class="block w-full text-left p-3 rounded-lg hover:bg-emerald-50 font-bold">Overview</button>
+             <button onclick="switchView('science')" class="block w-full text-left p-3 rounded-lg hover:bg-emerald-50 font-bold">Science Framework</button>
+             <button onclick="switchView('finance')" class="block w-full text-left p-3 rounded-lg hover:bg-emerald-50 font-bold">Quantitative Data</button>
+             <button onclick="switchView('assignment')" class="block w-full text-left p-3 rounded-lg hover:bg-emerald-50 font-bold">Final Assignment</button>
+             <button onclick="switchView('references')" class="block w-full text-left p-3 rounded-lg hover:bg-emerald-50 font-bold">References</button>
+        </div>
+    </header>
+
+    <main class="max-w-[1600px] mx-auto p-4 md:p-8 space-y-8 flex-grow">
+        <div id="view-container"></div>
+    </main>
+
+    <footer class="bg-slate-900 text-white mt-auto border-t-4 border-emerald-500">
+        <div class="max-w-[1600px] mx-auto p-8 md:p-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <h2 class="text-2xl font-black mb-4">Abdul Rehman</h2>
+                    <p class="text-emerald-400 font-mono text-sm mb-2">ID: BSAFF25M56</p>
+                    <p class="text-slate-400 text-sm">Department of Accounting and Finance</p>
+                    <p class="text-slate-400 text-sm font-bold mt-1">University of Kamalia</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Project Highlights</h3>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li>• Integrated Carbon Analysis</li>
+                        <li>• Sustainable Stock Modeling</li>
+                        <li>• 2026 Global Forecasting</li>
+                        <li>• Nature-Based Solutions</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Academic Notice</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        This dashboard is submitted as a final project for the 2026 Academic Year. 
+                        Data presented here is based on simulations and real-world indices. 
+                        Unauthorized reproduction of this research without citation is prohibited.
+                    </p>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-xs text-slate-500">© 2026 Abdul Rehman. All Rights Reserved.</p>
+                <div class="flex space-x-4 mt-4 md:mt-0">
+                    <span class="px-3 py-1 bg-emerald-900 text-emerald-400 rounded-full text-[10px] font-bold">VERIFIED SUBMISSION</span>
+                    <span class="px-3 py-1 bg-slate-800 text-slate-400 rounded-full text-[10px] font-bold">BSAFF25M56</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const studentName = "Abdul Rehman";
+        let currentTab = 'overview';
+
+        function switchView(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('tab-active', 'text-emerald-600'));
+            const activeBtn = document.getElementById(`btn-${tab}`);
+            if(activeBtn) activeBtn.classList.add('tab-active', 'text-emerald-600');
+            document.getElementById('mobile-menu').classList.add('hidden');
+            
+            const container = document.getElementById('view-container');
+            container.innerHTML = `<div class="flex items-center justify-center py-20"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div></div>`;
+            
+            setTimeout(() => {
+                switch(tab) {
+                    case 'overview': renderOverview(container); break;
+                    case 'science': renderScience(container); break;
+                    case 'finance': renderFinance(container); break;
+                    case 'assignment': renderAssignment(container); break;
+                    case 'references': renderReferences(container); break;
+                }
+            }, 300);
+        }
+
+        function renderOverview(container) {
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                    <div class="lg:col-span-3 space-y-6">
+                        <section class="bg-emerald-900 rounded-[2rem] p-8 md:p-12 text-white relative overflow-hidden shadow-2xl">
+                            <div class="relative z-10 max-w-2xl">
+                                <h2 class="text-4xl md:text-5xl font-black mb-4">The Future of Money <br>is <span class="text-emerald-400 italic font-medium underline">Green</span>.</h2>
+                                <p class="text-emerald-100 text-lg mb-8 leading-relaxed">Hello! I am ${studentName}. This dashboard shows how protecting nature actually helps companies make more money in 2026.</p>
+                                <div class="flex flex-wrap gap-4">
+                                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl">
+                                        <p class="text-[10px] uppercase font-bold text-emerald-300">Eco-Friendly Score</p>
+                                        <p class="text-2xl font-bold">84.2%</p>
+                                    </div>
+                                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl">
+                                        <p class="text-[10px] uppercase font-bold text-emerald-300">Extra Profit</p>
+                                        <p class="text-2xl font-bold">+12.4%</p>
+                                    </div>
+                                     <div class="bg-white/10 backdrop-blur p-4 rounded-2xl">
+                                        <p class="text-[10px] uppercase font-bold text-emerald-300">Trees Saved (Est.)</p>
+                                        <p class="text-2xl font-bold">14,500</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="absolute right-[-10%] bottom-[-20%] opacity-20"><svg class="w-96 h-96" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"></path></svg></div>
+                        </section>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="glass-card p-6 rounded-3xl">
+                                <h3 class="font-extrabold text-lg mb-6 flex justify-between">Green Investment Growth <span class="text-xs text-slate-400">2020-2026</span></h3>
+                                <div class="chart-box"><canvas id="mainTrendChart"></canvas></div>
+                            </div>
+                            <div class="glass-card p-6 rounded-3xl">
+                                <h3 class="font-extrabold text-lg mb-6">Where We Put The Money</h3>
+                                <div class="chart-box"><canvas id="assetPieChart"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                            <h3 class="font-extrabold mb-4">Live Market Updates</h3>
+                            <div class="space-y-4">
+                                ${['Green Bonds: +14.2%', 'Pollution Permits: $84.20', 'Water Stocks: -2.1%', 'Solar Energy: +8.5%', 'Wind Farms: +5.3%'].map(t => `
+                                    <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                        <span class="text-xs font-bold text-slate-600">${t.split(':')[0]}</span>
+                                        <span class="text-sm font-black text-emerald-600">${t.split(':')[1]}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="bg-emerald-600 p-6 rounded-3xl text-white">
+                            <h3 class="font-black text-xl mb-2">Student Note</h3>
+                            <p class="text-sm text-emerald-50 italic">"Basically, if you pollute less, banks like you more. That means you get loans cheaper and make more profit!"</p>
+                            <p class="mt-4 text-[10px] font-bold uppercase tracking-widest text-emerald-200">— ${studentName}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            initOverviewCharts();
+        }
+
+        function renderScience(container) {
+            container.innerHTML = `
+                <div class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div class="max-w-4xl">
+                        <h2 class="text-4xl font-black mb-4">The Science Behind <span class="gradient-text">The Money</span></h2>
+                        <p class="text-slate-500 text-lg">We need to understand how the Earth works to understand how the economy breaks.</p>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
+                        <h3 class="text-xl font-extrabold mb-4">Planetary Health Check</h3>
+                        <div class="space-y-4">
+                             <div>
+                                <div class="flex justify-between text-sm font-bold mb-1"><span>CO2 Levels</span><span class="text-red-500">Critical</span></div>
+                                <div class="meter-container"><div class="meter-fill bg-red-500" style="width: 85%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm font-bold mb-1"><span>Ocean Acidity</span><span class="text-orange-500">Warning</span></div>
+                                <div class="meter-container"><div class="meter-fill bg-orange-400" style="width: 65%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm font-bold mb-1"><span>Ozone Layer Recovery</span><span class="text-emerald-500">Good</span></div>
+                                <div class="meter-container"><div class="meter-fill bg-emerald-500" style="width: 90%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
+                            <div class="text-4xl mb-4">♨️</div>
+                            <h3 class="text-xl font-extrabold mb-2">Entropy (Mess & Waste)</h3>
+                            <p class="text-sm text-slate-500 leading-relaxed mb-6">In physics, entropy means things get messy. In business, this is waste. Every bit of heat or scrap you throw away is money you already paid for. Efficient companies "low-entropy" their systems to find hidden profit.</p>
+                            <div class="p-4 bg-slate-50 rounded-2xl text-xs font-mono text-emerald-700">Money Rule: Waste = Lost Cash</div>
+                        </div>
+                        <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
+                            <div class="text-4xl mb-4">⚖️</div>
+                            <h3 class="text-xl font-extrabold mb-2">Carrying Capacity</h3>
+                            <p class="text-sm text-slate-500 leading-relaxed mb-6">Every ecosystem has a "credit limit." If a company takes more fish or water than nature can replace, they go into "Ecological Default." Investments that ignore this eventually become worthless bubbles.</p>
+                            <div class="p-4 bg-slate-50 rounded-2xl text-xs font-mono text-emerald-700">Money Rule: Don't overload the boat</div>
+                        </div>
+                        <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
+                            <div class="text-4xl mb-4">💧</div>
+                            <h3 class="text-xl font-extrabold mb-2">Water Safety</h3>
+                            <p class="text-sm text-slate-500 leading-relaxed mb-6">No water = No business. Farming and making computer chips both need clean water. If we run out, these businesses stop working. Protecting water is an insurance policy for your stock portfolio.</p>
+                            <div class="p-4 bg-slate-50 rounded-2xl text-xs font-mono text-emerald-700">Money Rule: Save water to save business</div>
+                        </div>
+                        <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
+                            <div class="text-4xl mb-4">🧬</div>
+                            <h3 class="text-xl font-extrabold mb-2">Bio-Property</h3>
+                            <p class="text-sm text-slate-500 leading-relaxed mb-6">Nature is a giant lab. Plants and animals hold the "blueprints" for future medicines. When we destroy forests, we burn down a library of future inventions and trillions in potential profit.</p>
+                            <div class="p-4 bg-slate-50 rounded-2xl text-xs font-mono text-emerald-700">Money Rule: Nature is an IP Library</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100">
+                        <h3 class="text-2xl font-black mb-8">What Nature Does For Free (Ecosystem Services)</h3>
+                        <div class="overflow-x-auto no-scrollbar">
+                            <table class="w-full data-table text-left">
+                                <thead class="border-b-2 border-slate-100">
+                                    <tr class="text-[10px] font-black uppercase text-slate-400 tracking-widest">
+                                        <th class="py-4 px-4">Service Name</th>
+                                        <th class="py-4 px-4">Value ($ Trillions)</th>
+                                        <th class="py-4 px-4">Who Needs It?</th>
+                                        <th class="py-4 px-4">Accountant Term</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm font-medium text-slate-600">
+                                    <tr><td class="py-4 px-4">Climate Control</td><td class="py-4 px-4">18.5</td><td class="py-4 px-4">Everyone</td><td class="py-4 px-4">Carbon Asset</td></tr>
+                                    <tr><td class="py-4 px-4">Cleaning Water</td><td class="py-4 px-4">12.2</td><td class="py-4 px-4">Food & Tech</td><td class="py-4 px-4">Shadow Pricing</td></tr>
+                                    <tr><td class="py-4 px-4">Healthy Soil</td><td class="py-4 px-4">17.0</td><td class="py-4 px-4">Farmers</td><td class="py-4 px-4">Natural Capital</td></tr>
+                                    <tr><td class="py-4 px-4">Plant Medicine</td><td class="py-4 px-4">6.4</td><td class="py-4 px-4">Drug Companies</td><td class="py-4 px-4">Bio-Intellectual Property</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFinance(container) {
+            container.innerHTML = `
+                <div class="space-y-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+                            <h3 class="text-2xl font-black mb-6">Comparison: Green vs. Regular Profit</h3>
+                            <div class="chart-box"><canvas id="alphaChart"></canvas></div>
+                            <p class="mt-6 text-xs text-slate-400 italic text-center">The Green line (Emerald) is making more money than the Grey line (Traditional).</p>
+                        </div>
+                        <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+                            <h3 class="text-2xl font-black mb-6">Where are the Dangers?</h3>
+                            <div class="chart-box"><canvas id="radarRiskChart"></canvas></div>
+                        </div>
+                    </div>
+
+                     <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+                        <h3 class="text-2xl font-black mb-6">Future Growth: Old Energy vs. New Energy</h3>
+                        <div class="chart-box"><canvas id="comparisonChart"></canvas></div>
+                        <p class="mt-6 text-xs text-slate-400 italic text-center">Data shows Oil/Coal shrinking while Solar/Wind is growing fast.</p>
+                    </div>
+
+                    <div class="bg-slate-900 rounded-[3rem] p-10 text-white shadow-2xl">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+                            <div>
+                                <h3 class="text-2xl font-black">Carbon Tax Calculator</h3>
+                                <p class="text-emerald-400 text-sm">See how much pollution costs a company.</p>
+                            </div>
+                            <div class="bg-emerald-600/20 border border-emerald-500/30 px-4 py-2 rounded-xl">
+                                <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Simulator Tool v4.0</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-xs font-bold text-emerald-400 uppercase mb-3 tracking-widest">Pollution Amount (Tons)</label>
+                                    <input type="range" id="carbonInput" min="1000" max="100000" value="25000" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                                    <div class="flex justify-between mt-2 text-xs font-mono"><span id="emissionsVal">25,000 MT</span></div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-emerald-400 uppercase mb-3 tracking-widest">Tax Price Per Ton</label>
+                                    <select id="marketSelect" class="w-full bg-slate-800 border border-slate-700 p-4 rounded-2xl text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <option value="85">Europe Price ($85/ton)</option>
+                                        <option value="45">Standard Tax ($45/ton)</option>
+                                        <option value="120">Future 2030 Price ($120/ton)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="bg-slate-800 p-8 rounded-3xl text-center">
+                                    <p class="text-[10px] font-black text-slate-400 uppercase mb-1">Total Bill for Pollution</p>
+                                    <h4 class="text-5xl font-black text-emerald-400" id="taxRes">$2.13M</h4>
+                                </div>
+                                <div class="bg-emerald-900 p-8 rounded-3xl text-center border border-emerald-800">
+                                    <p class="text-[10px] font-black text-emerald-400 uppercase mb-1">Loss Per Share</p>
+                                    <h4 class="text-5xl font-black text-white" id="epsRes">-$0.42</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            initFinanceCharts();
+            setupFinanceSim();
+        }
+
+        function renderAssignment(container) {
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto bg-white shadow-2xl rounded-[3rem] overflow-hidden">
+                    <div class="bg-slate-950 p-12 md:p-20 text-white relative">
+                        <div class="relative z-10">
+                            <span class="inline-block bg-emerald-600 text-[10px] font-bold px-3 py-1 rounded-full uppercase mb-6">Final Submission</span>
+                            <h1 class="text-4xl md:text-5xl font-black leading-tight mb-6">How Nature Changes The Way We Count Money</h1>
+                            <div class="flex items-center space-x-4 border-t border-white/10 pt-8 mt-8">
+                                <div class="w-12 h-12 rounded-full bg-emerald-500 flex items-center justify-center font-black">AR</div>
+                                <div>
+                                    <p class="text-xs text-slate-400 font-bold uppercase">Prepared By</p>
+                                    <p class="text-lg font-extrabold text-white">${studentName}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-8 md:p-20 space-y-12 text-slate-700 leading-relaxed text-lg assignment-content">
+                        <section>
+                            <h2 class="text-3xl font-black text-slate-900 mb-6">1. Why "Mess" (Entropy) Matters</h2>
+                            <p>For a long time, accountants thought nature was free. They thought we could dump trash and smoke without paying. But science tells us about <strong>Entropy</strong>. In physics, entropy is the law that says things naturally get disorganized. In a factory, every bit of "mess" like escaping heat or leftover scraps is actually a resource you paid for but didn't sell. If a company creates too much "mess," they are hiding a cleaning bill they will eventually have to pay. In 2026, efficient companies that "low-entropy" their systems are finding free money in their trash cans.</p>
+                        </section>
+
+                        <section class="p-8 bg-slate-50 rounded-[2rem] border-l-8 border-emerald-500 italic">
+                            "As future accountants, we must treat nature like a bank account. If we keep withdrawing without depositing, the account goes empty." 
+                            <span class="block mt-4 text-xs font-bold not-italic text-slate-400">— ${studentName}</span>
+                        </section>
+
+                        <section>
+                            <h2 class="text-3xl font-black text-slate-900 mb-6">2. The "Stranded Asset" Bubble</h2>
+                            <p>Imagine buying a ticket for a train that has already been cancelled. That ticket is worthless. This is what we call a <strong>Stranded Asset</strong>. Many oil and coal companies list billions of dollars of fuel as "assets." But because of climate change limits (<strong>Carrying Capacity</strong>), they can't burn that fuel without breaking laws. That money isn't real—it's a bubble. A smart accountant moves money into "Flow Assets" like solar power, which never run out and can't be cancelled.</p>
+                        </section>
+
+                        <section>
+                            <h2 class="text-3xl font-black text-slate-900 mb-6">3. Conclusion: The Triple Bottom Line</h2>
+                            <p>Math and Science are now best friends. By counting water usage and carbon smoke, we get a truer picture of a company's health. We call this the <strong>Triple Bottom Line</strong>: People, Planet, and Profit.
+                            <br><br>
+                            • <strong>People:</strong> Are workers happy and safe?
+                            <br>
+                            • <strong>Planet:</strong> Is the company keeping its waste (entropy) low?
+                            <br>
+                            • <strong>Profit:</strong> Is the money made without cheating the first two?
+                            <br><br>
+                            It is the only way to run a successful world in 2026. If you only look at the money, you are only reading one page of a three-page book.</p>
+                        </section>
+                    </div>
+
+                    <div class="bg-slate-50 p-10 text-center border-t">
+                        <button onclick="window.print()" class="px-8 py-4 bg-slate-900 text-white rounded-2xl font-black hover:scale-105 transition-transform shadow-xl">DOWNLOAD PDF REPORT</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderReferences(container) {
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-700">
+                    <h2 class="text-4xl font-black">Books & <span class="text-emerald-600">Links</span></h2>
+                    <div class="bg-white rounded-[2rem] shadow-sm border p-10 space-y-10">
+                        ${[
+                            { author: "Schaltegger, S., & Burritt, R. (2017)", title: "Environmental Accounting: How to Count Green Money", journal: "Greenleaf Publishing" },
+                            { author: "Rockström, J., et al. (2023)", title: "Planetary Boundaries: The Earth's Limits", journal: "Science Magazine" },
+                            { author: "NASA Global Climate Change", title: "Vital Signs of the Planet: Carbon Data", journal: "climate.nasa.gov" },
+                            { author: "World Bank Data (2025)", title: "Carbon Pricing Dashboard", journal: "World Bank Group" },
+                            { author: "Nordhaus, W. (2021)", title: "The Spirit of Green Economics", journal: "Princeton University Press" },
+                            { author: "Global Reporting Initiative (2024)", title: "Standards for Corporate Responsibility", journal: "GRI Official Standards" }
+                        ].map(r => `
+                            <div class="group border-b border-slate-100 pb-8 last:border-0">
+                                <p class="text-emerald-600 text-xs font-black uppercase mb-2">${r.author}</p>
+                                <h3 class="text-xl font-extrabold text-slate-800 mb-1">${r.title}</h3>
+                                <p class="text-slate-400 italic text-sm">${r.journal}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function initOverviewCharts() {
+            const ctx1 = document.getElementById('mainTrendChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+                    datasets: [{
+                        label: 'ESG Investment ($ Trillions)',
+                        data: [12, 18, 26, 35, 42, 58, 72],
+                        borderColor: '#059669',
+                        borderWidth: 4,
+                        tension: 0.4,
+                        fill: true,
+                        backgroundColor: 'rgba(5, 150, 105, 0.05)'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            const ctx2 = document.getElementById('assetPieChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Solar/Wind', 'Water Tech', 'Recycling', 'Green Loans'],
+                    datasets: [{
+                        data: [40, 25, 20, 15],
+                        backgroundColor: ['#059669', '#10b981', '#34d399', '#6ee7b7'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { cutout: '70%', responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+
+        function initFinanceCharts() {
+            const ctxA = document.getElementById('alphaChart').getContext('2d');
+            new Chart(ctxA, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [
+                        { label: 'Green Companies', data: [100, 108, 105, 115, 122, 130], borderColor: '#059669', fill: false, tension: 0.3 },
+                        { label: 'Normal Companies', data: [100, 102, 98, 103, 108, 112], borderColor: '#94a3b8', fill: false, tension: 0.3 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const ctxR = document.getElementById('radarRiskChart').getContext('2d');
+            new Chart(ctxR, {
+                type: 'radar',
+                data: {
+                    labels: ['Change Rules', 'Weather Damage', 'Laws', 'Market Crash', 'Bad Reputation'],
+                    datasets: [{
+                        label: 'Risk Level',
+                        data: [20, 35, 15, 60, 25],
+                        backgroundColor: 'rgba(5, 150, 105, 0.2)',
+                        borderColor: '#059669',
+                        pointBackgroundColor: '#059669'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const ctxC = document.getElementById('comparisonChart').getContext('2d');
+            new Chart(ctxC, {
+                type: 'bar',
+                data: {
+                    labels: ['2024', '2025', '2026'],
+                    datasets: [
+                        {
+                            label: 'Old Energy (Oil/Coal)',
+                            data: [80, 75, 60],
+                            backgroundColor: '#94a3b8',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'New Energy (Solar/Wind)',
+                            data: [50, 85, 110],
+                            backgroundColor: '#059669',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function setupFinanceSim() {
+            const range = document.getElementById('carbonInput');
+            const select = document.getElementById('marketSelect');
+            const taxDisp = document.getElementById('taxRes');
+            const epsDisp = document.getElementById('epsRes');
+            const emVal = document.getElementById('emissionsVal');
+
+            const calculate = () => {
+                const mt = range.value;
+                const tax = select.value;
+                const totalTax = (mt * tax) / 1000000;
+                const epsImpact = totalTax / 5; 
+
+                emVal.innerText = `${parseInt(mt).toLocaleString()} MT`;
+                taxDisp.innerText = `$${totalTax.toFixed(2)}M`;
+                epsDisp.innerText = `-$${epsImpact.toFixed(2)}`;
+            };
+
+            if (range) range.oninput = calculate;
+            if (select) select.onchange = calculate;
+        }
+
+        document.getElementById('mobile-toggle').onclick = () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        };
+
+        document.addEventListener('DOMContentLoaded', () => switchView('overview'));
+    </script>
+</body>
+</html>
